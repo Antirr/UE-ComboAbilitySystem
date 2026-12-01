@@ -20,10 +20,9 @@ Make it possible to use one Gameplay Ability Blueprint for any and all combo att
 ## Key decisions
 I had multiple options for getting the attack data into the ability, such as a Gameplay Event or a Gameplay Task. In the end I went for a Gameplay Task (an Ability Task), because I was used to using those for other abilities from a course I had done, so it seemed the best option.
 
-TODO (you): any other decisions, e.g. Instanced Per Actor, data table rows vs. one data asset per attack.
+The ability uses the **Instanced Per Actor** instancing policy, so one ability object is cached and reused instead of a new one being spawned for every attack. The downside is that it makes changing what an activation does, like playing a different animation, harder. That is why the ability looks up its montage at activation instead of having it set beforehand.
 
 ## How it works
-TODO (you): explain it in your words, ideally with a diagram. The runtime path:
 
 1. **Input**: the player controller calls `UGT_CombatComponent::ActivateAttack(ASC, bIsHeavy)`.
 2. **Pick the row**: the component advances `ComboIndex` if the combo window is open (otherwise resets to 0), picks that row from the weapon's `UAttackingData` (light / heavy chains as Data Table rows of `FAbilityStruct`), remembers it as the current attack, and activates the row's ability by class. Crouching picks the sneak attack row instead.
@@ -34,10 +33,13 @@ TODO (you): explain it in your words, ideally with a diagram. The runtime path:
 ![GA_GTComboAttack: Commit, Retrieve Combo Data, Play Montage And Wait, End Ability. Class defaults show Instanced Per Actor.](Docs/ga_combo.png)
 
 ## Iterations
-TODO (you): e.g. one ability per attack (`GA_LightAttack1–5`) → data injected before activation → montage retrieved by an ability task.
+1. **One ability per attack** (`GA_LightAttack1–5`): the tutorial approach, with a near-duplicate Blueprint for every attack in the chain.
+2. **Data set before activation**: one `GA_Attack` whose montage was set from C++ before activating it. With a reused (Instanced Per Actor) ability, setting data on it from outside before activation was awkward.
+3. **Montage retrieved by an ability task** (final): the ability fetches its own data on activation through Retrieve Combo Data, so the component only has to pick the row.
 
 ## What I would do differently
-TODO (you)
+- Move the play rate (hard-coded to 1.2 in the task) into the data row, next to the montage, so each attack can set its own.
+- Bring hit detection into the combo ability. The weapon trace lived in the older per-attack abilities and wasn't carried over to the final one.
 
 ## File map
 ```
