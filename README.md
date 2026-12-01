@@ -25,7 +25,7 @@ TODO (you): explain it in your words, ideally with a diagram. The runtime path:
 3. **One ability**: every row points at the same ability (`GA_Attack`, a Blueprint on `UGTMeleeAbility`). Its instancing policy is **Instanced Per Actor**, so the same ability object is reused on every activation instead of a new one being created.
 4. **Retrieve the montage**: because the instance is reused, the montage can't be baked into the ability. On activation it runs the **Retrieve Combo Data** task (`UAbilityTask_RetrievePlayMontage`), which reads the component's current attack row (light, heavy or sneak) and hands back the montage and play rate, then plays it with Play Montage And Wait.
 5. **Combo window**: `UComboAnimNotify` (notify state on the montage) opens and closes `bCanCombo`; `UAttackAnimNotify` holds a gameplay tag for the duration of the attack.
-6. **Hits**: `UGTMeleeAbility::StartTraceDuringAnimation` sweeps a box between two weapon sockets on a timer and spawns an impact effect on hit.
+6. **Hits**: `UGTMeleeAbility::StartTraceDuringAnimation` sweeps a box between two weapon sockets on a timer and spawns an impact effect on hit. The timer is cleared in `EndAbility`, so the trace stops when the swing ends or is cancelled by the next combo attack.
 
 ![TODO: screenshot of GA_Attack graph](Docs/ga_attack.png)
 ![TODO: screenshot of DA_AttackData and the data table in the editor](Docs/da_attackdata.png)

@@ -20,7 +20,17 @@ void UGTMeleeAbility::StartTraceDuringAnimation(FName StartSocketName, FName End
 
 void UGTMeleeAbility::StopTraceDuringAnimation()
 {
-	GetWorld()->GetTimerManager().ClearTimer(TraceTimerHandle);
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(TraceTimerHandle);
+	}
+}
+
+void UGTMeleeAbility::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
+{
+	StopTraceDuringAnimation();
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
 void UGTMeleeAbility::PerformAnimationTrace()

@@ -37,6 +37,11 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat")
 	UNiagaraSystem* ImpactEffect;
 
+protected:
+	/** Stops the weapon trace when the swing ends or is cancelled by the next combo attack. */
+	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+		const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
+
 private:
 	UPROPERTY(EditAnywhere)
 	double CollisionShapeLength { 30.f };
