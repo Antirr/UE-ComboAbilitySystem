@@ -37,9 +37,9 @@ The ability uses the **Instanced Per Actor** instancing policy, so one ability o
 2. **Data set before activation**: one `GA_Attack` whose montage was set from C++ before activating it. With a reused (Instanced Per Actor) ability, setting data on it from outside before activation was awkward.
 3. **Montage retrieved by an ability task** (final): the ability fetches its own data on activation through Retrieve Combo Data, so the component only has to pick the row.
 
-## What I would do differently
-- Move the play rate (hard-coded to 1.2 in the task) into the data row, next to the montage, so each attack can set its own.
-- Bring hit detection into the combo ability. The weapon trace lived in the older per-attack abilities and wasn't carried over to the final one.
+## TODO
+- Add hit detection to the combo ability.
+- Make Retrieve Combo Data use a play rate from the attack's data row instead of the fixed 1.2, so each attack can set its own.
 
 ## File map
 ```
