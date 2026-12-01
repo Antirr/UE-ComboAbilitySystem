@@ -4,7 +4,6 @@
 #include "AbilitySystem/Abilities/AbilityTasks/AbilityTask_RetrievePlayMontage.h"
 
 #include "Data/StructsForAbilitySystem.h"
-#include "Data/Combat/AttackingData.h"
 #include "ISComps/GT_CombatComponent.h"
 
 UAbilityTask_RetrievePlayMontage* UAbilityTask_RetrievePlayMontage::RetrieveData(UGameplayAbility* OwningAbility)
@@ -36,7 +35,7 @@ void UAbilityTask_RetrievePlayMontage::Activate()
 		return;
 	}
 
-	FAbilityStruct* AbilityData = ComboData->AttackData->LightAttacks[ComboData->ComboIndex].DataTable->FindRow<FAbilityStruct>(ComboData->AttackData->LightAttacks[ComboData->ComboIndex].RowName, TEXT("RetrieveAttackMontage"));
+	const FAbilityStruct* AbilityData = ComboData->GetCurrentAttack();
 	if (!AbilityData)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AbilityData of ComboManager not found"));

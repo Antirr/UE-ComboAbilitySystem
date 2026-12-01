@@ -21,9 +21,9 @@ TODO (you)
 TODO (you): explain it in your words, ideally with a diagram. The runtime path:
 
 1. **Input**: the player controller calls `UGT_CombatComponent::ActivateAttack(ASC, bIsHeavy)`.
-2. **Pick the row**: the component advances `ComboIndex` if the combo window is open (otherwise resets to 0), reads that row from the weapon's `UAttackingData` (light / heavy chains as Data Table rows of `FAbilityStruct`), and activates the row's ability by class. Crouching routes to the sneak attack row instead.
+2. **Pick the row**: the component advances `ComboIndex` if the combo window is open (otherwise resets to 0), picks that row from the weapon's `UAttackingData` (light / heavy chains as Data Table rows of `FAbilityStruct`), remembers it as the current attack, and activates the row's ability by class. Crouching picks the sneak attack row instead.
 3. **One ability**: every row points at the same ability (`GA_Attack`, a Blueprint on `UGTMeleeAbility`). Its instancing policy is **Instanced Per Actor**, so the same ability object is reused on every activation instead of a new one being created.
-4. **Retrieve the montage**: because the instance is reused, the montage can't be baked into the ability. On activation it runs the **Retrieve Combo Data** task (`UAbilityTask_RetrievePlayMontage`), which reads the current row and hands back the montage and play rate, then plays it with Play Montage And Wait.
+4. **Retrieve the montage**: because the instance is reused, the montage can't be baked into the ability. On activation it runs the **Retrieve Combo Data** task (`UAbilityTask_RetrievePlayMontage`), which reads the component's current attack row (light, heavy or sneak) and hands back the montage and play rate, then plays it with Play Montage And Wait.
 5. **Combo window**: `UComboAnimNotify` (notify state on the montage) opens and closes `bCanCombo`; `UAttackAnimNotify` holds a gameplay tag for the duration of the attack.
 6. **Hits**: `UGTMeleeAbility::StartTraceDuringAnimation` sweeps a box between two weapon sockets on a timer and spawns an impact effect on hit.
 
