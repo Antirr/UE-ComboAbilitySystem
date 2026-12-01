@@ -2,7 +2,7 @@
 
 One Gameplay Ability Blueprint that plays any attack in a combo, with the attack data coming from a data asset.
 
-![TODO: GIF of a light/heavy combo chain in play](Docs/combo.gif)
+![Combo attacks in play](Docs/combo.gif)
 
 | | |
 |---|---|
@@ -27,12 +27,11 @@ TODO (you): explain it in your words, ideally with a diagram. The runtime path:
 
 1. **Input**: the player controller calls `UGT_CombatComponent::ActivateAttack(ASC, bIsHeavy)`.
 2. **Pick the row**: the component advances `ComboIndex` if the combo window is open (otherwise resets to 0), picks that row from the weapon's `UAttackingData` (light / heavy chains as Data Table rows of `FAbilityStruct`), remembers it as the current attack, and activates the row's ability by class. Crouching picks the sneak attack row instead.
-3. **One ability**: every row points at the same ability, `GA_GTAbTaskTest` (a Blueprint on `UGameplayAbility`). Its instancing policy is **Instanced Per Actor**, so the same ability object is reused on every activation instead of a new one being created.
+3. **One ability**: every row points at the same ability, `GA_GTComboAttack` (a Blueprint on `UGameplayAbility`). Its instancing policy is **Instanced Per Actor**, so the same ability object is reused on every activation instead of a new one being created.
 4. **Retrieve the montage**: because the instance is reused, the montage can't be baked into the ability. On activation it runs the **Retrieve Combo Data** task (`UAbilityTask_RetrievePlayMontage`), which reads the component's current attack row (light, heavy or sneak) and hands back the montage and play rate. The ability plays it with Play Montage And Wait.
 5. **Combo window**: `UComboAnimNotify` (notify state on each attack montage) opens and closes `bCanCombo`; `UAttackAnimNotify` holds a gameplay tag for the duration of the attack.
 
-![TODO: screenshot of the GA_GTAbTaskTest graph](Docs/ga_combo.png)
-![TODO: screenshot of DA_AttackDataV2 and DT_AbilityStructTest in the editor](Docs/da_attackdata.png)
+![GA_GTComboAttack: Commit, Retrieve Combo Data, Play Montage And Wait, End Ability. Class defaults show Instanced Per Actor.](Docs/ga_combo.png)
 
 ## Iterations
 TODO (you): e.g. one ability per attack (`GA_LightAttack1–5`) → data injected before activation → montage retrieved by an ability task.
@@ -52,7 +51,7 @@ Source/GameplaySystemsTest/
     AnimNotifies/AttackAnimNotify      tag held during the attack
 
 Content/                               UE 5.4 assets, at their original paths
-  ThirdPerson/Blueprints/GA_GTAbTaskTest                    the one combo ability
+  ThirdPerson/Blueprints/GA_GTComboAttack                   the one combo ability
   AbilitySystem/Abilities/Combat/Data/DA_AttackDataV2       attack data asset (light / heavy / sneak rows)
   AbilitySystem/Abilities/Combat/Data/DT_AbilityStructTest  data table: montage + ability per attack
 ```
